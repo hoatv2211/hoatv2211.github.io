@@ -14,8 +14,9 @@ class RecruiterContract(unittest.TestCase):
     def test_shared_senior_editorial_content_and_factual_guards(self):
         config = json.loads((ROOT / 'recruiter/profile.json').read_text())
         html = (ROOT / 'recruiter/index.html').read_text()
-        self.assertIn('100+ games shipped', config['summary'])
-        self.assertIn('selected work from that broader delivery history', config['summary'])
+        self.assertIn('100+ games shipped', config['snapshot'])
+        self.assertIn('Open to studio roles', html)
+        self.assertLess(html.index('id="experience"'), html.index('id="more-games"'))
         for entry in config['evidence']:
             self.assertIn(escape(entry['text']), html)
         self.assertNotIn('Pending measurements', html)
@@ -52,7 +53,7 @@ class RecruiterContract(unittest.TestCase):
         data, config, projects = builder.load()
         groups = dict(builder.project_groups(data, config))
         keys = [p['detailKey'] for p in groups['More production & interactive work']]
-        self.assertEqual(len(keys), 12)
+        self.assertEqual(len(keys), 14)
         self.assertIn('flyingphoenix', keys)
         self.assertNotIn('jx1', keys)
         self.assertEqual(projects['flyingphoenix']['type'], 'personal')
@@ -116,7 +117,7 @@ class RecruiterContract(unittest.TestCase):
         keys = [p['detailKey'] for p in canonical['projects'] if p.get('status') == 'active']
         rendered = re.findall(r'data-project="([^"]+)"', html)
         self.assertCountEqual(rendered, keys, 'Every active project must appear exactly once on the recruiter page')
-        self.assertEqual(rendered[:6], ['jx1', 'muloren', 'sandwich', 'dalgona', 'sudoku', 'MeowFlow'])
+        self.assertEqual(rendered[:4], ['jx1', 'muloren', 'sandwich', 'idleCyber'])
         for key in keys:
             project = next(p for p in canonical['projects'] if p['detailKey'] == key)
             match = re.search(r'<article class="project" data-project="' + re.escape(key) + r'">(.*?)</article>', html, re.S)

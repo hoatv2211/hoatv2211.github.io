@@ -80,11 +80,11 @@ main>section:not(.intro) { padding:72px 0; border-bottom:1px solid var(--line); 
 .project li::marker { color:#9e895e; }
 .project-links { display:flex; flex-wrap:wrap; gap:4px 22px; border-top:1px solid var(--line); padding-top:10px; margin-top:auto; }
 .project-links a { display:inline-flex; align-items:center; min-height:44px; font-size:12px; }
-.evidence-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:32px; }
-.evidence { border-top:2px solid #746343; padding-top:24px; }
+.evidence-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; }
+.evidence { display:flex; flex-direction:column; border-top:2px solid #746343; padding-top:24px; }
 .evidence h3 { font-size:20px; line-height:1.35; }
 .evidence p { font-size:14px; color:#cecdc7; }
-.evidence a { font-size:12px; display:inline-flex; align-items:center; min-height:44px; }
+.evidence a { align-self:flex-start; margin-top:auto; font-size:12px; display:inline-flex; align-items:center; min-height:44px; }
 .evidence span,.note { color:var(--muted); font-size:12px; }
 .note { margin:32px 0 0; }
 .experience { margin-top:40px; }

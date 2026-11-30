@@ -1,7 +1,8 @@
 {
   "role": "Senior Unity Developer",
-  "summary": "Senior Unity Developer with 8+ years in games and 100+ games shipped across commercial MMORPGs and casual/simulation mobile production. I take game concepts from rapid prototypes through production, optimization, and release, using my own tools and AI-agent skills to accelerate delivery. The public portfolio shows selected work from that broader delivery history.",
-  "snapshot": ["8+ years Unity / C#", "100+ games shipped", "Commercial MMORPGs & mobile optimization", "Rapid prototyping → production tooling"],
+  "summary": "I build gameplay systems in Unity and C#, from faction progression in mobile MMORPGs to the order queue in a sandwich shop. I profile on target devices and support releases.",
+  "snapshot": ["8+ years in games", "100+ games shipped", "Android · iOS · WebGL"],
+  "featuredKeys": ["jx1", "muloren", "sandwich", "idleCyber"],
   "projectKeys": ["jx1", "muloren", "sandwich", "dalgona", "sudoku", "MeowFlow"],
   "experienceHighlights": [[0, 1, 2, 3], [0, 1, 2], [0, 2], [1, 0, 2], [0, 2], [0], [0]],
   "projectCopy": {
