@@ -7,6 +7,8 @@ const { chromium } = require('playwright-core');
 const root = path.resolve(__dirname, '..');
 const activeProjects=JSON.parse(fs.readFileSync(path.join(root,'portfolio.json'))).projects.filter(p=>p.status==='active');
 const activeKeys=activeProjects.map(p=>p.detailKey);
+const recruiterSamples=JSON.parse(fs.readFileSync(path.join(root,'portfolio.json'))).recruiterSamples || [];
+const recruiterKeys=activeKeys.concat(recruiterSamples.map(p=>p.detailKey));
 const out = process.env.RECRUITER_SHOTS || '/Users/mad/.hermes/cache/scratch/recruiter-review';
 const mime = {'.html':'text/html','.css':'text/css','.js':'application/javascript','.json':'application/json','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.pdf':'application/pdf','.svg':'image/svg+xml'};
 const server = http.createServer((req,res)=>{
@@ -32,24 +34,32 @@ const server = http.createServer((req,res)=>{
    await page.evaluate(()=>{for(const i of document.images)i.loading='eager';});await page.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0),{timeout:15000});
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`overflow at ${width}`);
    const rendered=await page.locator('.project').evaluateAll(cards=>cards.map(c=>c.dataset.project));
-   assert.deepEqual([...rendered].sort(),[...activeKeys].sort(),'exact active catalog, once each');
+   assert.deepEqual([...rendered].sort(),[...recruiterKeys].sort(),'exact recruiter catalog, once each');
    const editorial=JSON.parse(fs.readFileSync(path.join(root,'recruiter/profile.json')));
-   assert.deepEqual(rendered.slice(0,6),editorial.projectKeys,'senior priority order');
+   assert.deepEqual(rendered.slice(0,editorial.featuredKeys.length),editorial.featuredKeys,'senior priority order');
    for(const item of editorial.snapshot){
     assert.equal(await page.getByText(item,{exact:true}).isVisible(),true,'impact fact visible');
    }
    assert.equal(await page.locator('#skills').innerText().then(text=>text.includes('Pending measurements')),false);
    for(const project of activeProjects){
     const card=page.locator(`.project[data-project="${project.detailKey}"]`);
+    assert.equal(await card.isVisible(),true,`${project.detailKey} visible without expanding a section`);
     await card.locator(`.project-links a[href="/?project=${project.detailKey}"]`).waitFor({state:'attached'});
-    assert.equal(await card.getByRole('heading',{name:project.title,exact:true}).count(),1);
+    const title=editorial.titleOverrides?.[project.detailKey] || project.title;
+    assert.equal(await card.getByRole('heading',{name:title,exact:true}).count(),1);
     for(const url of Object.values(project.links||{}).filter(Boolean)){
      if(/github|website|appStore|googlePlay/.test(Object.keys(project.links).find(k=>project.links[k]===url)||''))
       assert.equal(await card.locator('a').evaluateAll((as,url)=>as.some(a=>a.getAttribute('href')===url),url),true,url);
     }
    }
+   for(const project of recruiterSamples){
+    const card=page.locator(`.project[data-project="${project.detailKey}"]`);
+    assert.equal(await card.isVisible(),true);
+    assert.equal(await card.getByRole('heading',{name:project.title,exact:true}).count(),1);
+    assert.equal(await card.locator('.project-links a').getAttribute('href'),project.externalUrl);
+   }
    assert.equal(await page.evaluate(()=>[...document.images].every(i=>i.naturalWidth>0)),true);
-   assert.equal(await page.locator('.project-cover').count(),activeKeys.length);
+   assert.equal(await page.locator('.project-cover').count(),recruiterKeys.length);
    const heroMedia=await page.locator('.hero-work').boundingBox();
    assert.ok(heroMedia.width>250&&heroMedia.height>200,'hero has substantial real media');
    await page.screenshot({path:path.join(out,`recruiter-hero-${width}.png`)});
@@ -60,7 +70,7 @@ const server = http.createServer((req,res)=>{
      await page.screenshot({path:path.join(out,`recruiter-mobile-${selector.slice(1)}.png`)});
     }
    }
-   console.log(`PASS ${width}px: no overflow, exact ${activeKeys.length} active projects, all images loaded`);
+   console.log(`PASS ${width}px: no overflow, exact ${recruiterKeys.length} recruiter projects, all images loaded`);
   }
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(base+'/recruiter/');
@@ -72,7 +82,7 @@ const server = http.createServer((req,res)=>{
   console.log('PASS keyboard skip link and reduced motion');
   const noJS=await browser.newContext({javaScriptEnabled:false});
   const staticPage=await noJS.newPage();await staticPage.goto(base+'/recruiter/');
-  assert.equal(await staticPage.locator('.project').count(),activeKeys.length);await noJS.close();
+  assert.equal(await staticPage.locator('.project').count(),recruiterKeys.length);await noJS.close();
   console.log('PASS complete static catalog without JavaScript');
   const hrefs=await page.locator('a[href]').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
   for(const href of new Set(hrefs)){

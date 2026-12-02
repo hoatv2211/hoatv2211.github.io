@@ -86,6 +86,7 @@ def project_groups(data, config):
     if flying:
         production.remove(flying)
         production.insert(0, flying)
+    samples = data.get('recruiterSamples', []) + samples
     return [('Priority Unity production', priority), ('More production & interactive work', production), ('Samples & personal projects', samples), ('AI & developer tools', tools)]
 
 
@@ -120,17 +121,23 @@ def render(data, config, projects):
         cards = []
         for p in members:
             key = p['detailKey']
+            title = config.get('titleOverrides', {}).get(key, p['title'])
+            sample_url = p['externalUrl'] if key not in projects else None
+            url = esc(sample_url or case_url(p), quote=True)
+            label = 'View on GitHub' if sample_url else 'Read case study'
+            genre = 'Idle Tower Defense' if key == 'idleCyber' else p.get('genre')
             kind = p.get('type') or 'Project'
             status = {'commercial': 'Commercial', 'sample': 'Sample', 'personal': 'Personal', 'tool': 'Developer tool'}.get(kind, kind.title())
             metadata = ' · '.join(str(v) for v in [status, p.get('category'), p.get('period')] if v)
-            scope = ' · '.join(str(v) for v in [p.get('genre'), p.get('role')] if v)
+            scope = ' · '.join(str(v) for v in [genre, p.get('role')] if v)
             links = ''.join(f'<a href="{esc(url, quote=True)}" rel="noopener noreferrer">{esc(label)}</a>' for url, label in project_evidence(p).items())
             ownership = ''  # Formal role appears once; concrete bullets express ownership.
             # Detailed context stays in the case study; ownership and the full
             # contribution list keep the overview useful for a recruiter scan.
             context_html = ''
-            cover = f'<a class="project-cover" href="{case_url(p)}" aria-label="View {esc(p["title"], quote=True)} case study">{artwork(p)}</a>'
-            cards.append(f'''<article class="project" data-project="{esc(key, quote=True)}">{cover}<div class="project-body"><div class="project-head"><span class="eyebrow">{esc(metadata)}</span><h3>{esc(p['title'])}</h3><p class="muted">{esc(scope)}</p></div>{ownership}{context_html}<ul>{''.join('<li>'+esc(c)+'</li>' for c in editorial_contributions(p, config))}</ul><div class="project-links"><a href="{case_url(p)}">Read case study<span class="sr-only">: {esc(p['title'])}</span></a>{links}</div></div></article>''')
+            cover = f'<a class="project-cover" href="{url}" aria-label="{label}: {esc(title, quote=True)}">{artwork(p)}</a>'
+            copy = f'<p>{esc(p["summary"])}</p>' if sample_url else '<ul>' + ''.join('<li>'+esc(c)+'</li>' for c in editorial_contributions(p, config)) + '</ul>'
+            cards.append(f'''<article class="project" data-project="{esc(key, quote=True)}">{cover}<div class="project-body"><div class="project-head"><span class="eyebrow">{esc(metadata)}</span><h3>{esc(title)}</h3><p class="muted">{esc(scope)}</p></div>{ownership}{context_html}{copy}<div class="project-links"><a href="{url}">{label}<span class="sr-only">: {esc(title)}</span></a>{links}</div></div></article>''')
         if cards:
             groups.append(f'<section class="project-group" aria-labelledby="group-{len(groups)}"><div class="group-heading"><h3 id="group-{len(groups)}">{esc(heading)}</h3><span class="group-count">{len(cards):02d} projects</span></div><div class="projects">{"".join(cards)}</div></section>')
     experiences = []
@@ -149,7 +156,7 @@ def render(data, config, projects):
 <div class="work-index" aria-label="Impact snapshot">{''.join('<span>'+esc(item)+'</span>' for item in config['snapshot'])}</div>
 <section id="projects"><div class="section-heading"><div><p class="eyebrow">Selected games</p><h2>Four games I worked on</h2></div><p>My contributions to commercial Unity games. Open a case study for implementation details, or follow a product link to see the game.</p></div>{groups[0]}</section>
 <section id="experience"><p class="eyebrow">Career</p><h2>Experience</h2><div class="experience">{''.join(experiences)}</div></section>
-<section id="more-games"><details><summary>Explore {sum(len(members) for _, members in project_groups(data, config)[1:])} more projects</summary>{''.join(groups[1:])}</details></section>
+<section id="more-games"><div class="section-heading"><div><p class="eyebrow">All active projects</p><h2>More games, samples &amp; tools</h2></div><p>The complete active project catalog, grouped by production work, samples, and developer tools.</p></div>{''.join(groups[1:])}</section>
 <section id="skills"><div class="section-heading"><div><p class="eyebrow">Core technical stack & evidence</p><h2>Engineering pillars linked to work</h2></div></div><div class="evidence-grid">{''.join(evidence)}</div><p class="note">{esc(skill_text(config))}</p><p class="note">Explore UI animation in Tile Candy, physics and particles in Rise of Trial Bike, and mobile 3D profiling in MU Loren Mobile.</p></section>
 <section id="education"><p class="eyebrow">Education</p><h2>Study & training</h2><div class="education">{education}</div></section>
 <section class="closing"><div><p class="eyebrow">Contact</p><h2>Let's discuss joining your Unity team.</h2><a href="mailto:{esc(contact['email'])}">{esc(contact['email'])}</a></div><a class="button secondary" href="/assets/Tran-Van-Hoa-Unity-CV.pdf">Download Unity CV (PDF)</a></section></main><footer><p>Unity recruiter portfolio · <a href="/?focus=all">Full portfolio & services</a></p><nav aria-label="Other portfolio styles"><a href="/themes/game-studio/">Game studio style</a><a href="/themes/dev-console/">Developer console style</a></nav></footer></body></html>

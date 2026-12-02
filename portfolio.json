@@ -5005,6 +5005,38 @@
       }
     }
   ],
+  "recruiterSamples": [
+    {
+      "detailKey": "farm-town",
+      "title": "Farm Town",
+      "category": "unity",
+      "type": "sample",
+      "genre": "2D Farming / Simulation",
+      "externalUrl": "https://github.com/hoatv2211/Share006_FarmTown",
+      "image": {
+        "src": "assets/images/recruiter/farm-town-showcase.png",
+        "alt": "Farm Town showcase of the farm and its buildings",
+        "width": 1200,
+        "height": 630
+      },
+      "summary": "Grow crops, raise animals, queue production, and fulfill orders to expand the farm. The source documents save compatibility and Unity migration checks."
+    },
+    {
+      "detailKey": "word-connect-puzzle",
+      "title": "Word Connect Puzzle",
+      "category": "unity",
+      "type": "sample",
+      "genre": "Word / Crossword Puzzle",
+      "externalUrl": "https://github.com/hoatv2211/Share005_WordConnectPuzzle#word-connect-puzzle",
+      "image": {
+        "src": "assets/images/recruiter/word-connect-logo.png",
+        "alt": "Word Connect Puzzle logo",
+        "width": 528,
+        "height": 312
+      },
+      "summary": "Connect letters to solve generated crossword layouts, with hints, scoring, and portrait and landscape demos. This Unity sample uses the DTT Word Connect package."
+    }
+  ],
   "specializations": {
     "gameDevelopment": {
       "primaryEngine": "Unity",

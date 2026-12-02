@@ -1,11 +1,18 @@
 {
   "role": "Senior Unity Developer",
-  "summary": "I build gameplay systems in Unity and C#, from faction progression in mobile MMORPGs to the order queue in a sandwich shop. I profile on target devices and support releases.",
+  "summary": "I build combat and progression systems for mobile MMORPGs and core gameplay for casual games. I work in Unity and C#, profile performance on target devices, and help ship releases.",
   "snapshot": ["8+ years in games", "100+ games shipped", "Android · iOS · WebGL"],
   "featuredKeys": ["jx1", "muloren", "sandwich", "idleCyber"],
   "projectKeys": ["jx1", "muloren", "sandwich", "dalgona", "sudoku", "MeowFlow"],
+  "titleOverrides": {
+    "idleCyber": "Idle Cyber",
+    "jx1": "Jx Mobile",
+    "muloren": "MU Moblie"
+  },
+
   "experienceHighlights": [[0, 1, 2, 3], [0, 1, 2], [0, 2], [1, 0, 2], [0, 2], [0], [0]],
   "projectCopy": {
+    "idleCyber": ["Built the idle tower-defense loop: hero progression, stages, combat, upgrades, and rewards.", "Integrated ads, UI, and animation; optimized the game for mobile and supported Android, iOS, and WebGL delivery."],
     "jx1": ["Owned Unity gameplay implementation and mobile production delivery for a commercial MMORPG.", "Built multiplayer systems, resource loading, and SDK integration for broad device coverage.", "Delivered faction progression and large-scale PvP content alongside mobile optimization."],
     "muloren": ["Built quest, class, and monster-spawning systems within a collaborative team.", "Profiled and optimized mobile gameplay; integrated UI, in-game events, and battle systems."],
     "sandwich": ["Built sandwich assembly, order handling, and customer-service systems for an idle simulation loop.", "Connected gameplay UI and feedback with target-device optimization and player analytics for mobile delivery."],

@@ -105,7 +105,8 @@ class RecruiterContract(unittest.TestCase):
                 p[field] = None
         html = builder.render(data, config, {p['detailKey']: p for p in data['projects']})
         self.assertNotIn('None', html)
-        self.assertCountEqual(re.findall(r'data-project="([^"]+)"', html), [p['detailKey'] for p in data['projects'] if p.get('status') == 'active'])
+        expected = [p['detailKey'] for p in data['projects'] if p.get('status') == 'active'] + [p['detailKey'] for p in data.get('recruiterSamples', [])]
+        self.assertCountEqual(re.findall(r'data-project="([^"]+)"', html), expected)
 
     def test_static_recruiter_is_reproducible_and_evidence_backed(self):
         page = ROOT / 'recruiter/index.html'
@@ -113,11 +114,19 @@ class RecruiterContract(unittest.TestCase):
         result = subprocess.run([sys.executable, str(ROOT / 'scripts/build-recruiter-portfolio.py'), '--check'], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         html = page.read_text()
+        config = json.loads((ROOT / 'recruiter/profile.json').read_text())
         canonical = json.loads((ROOT / 'portfolio.json').read_text())
         keys = [p['detailKey'] for p in canonical['projects'] if p.get('status') == 'active']
+        sample_keys = [p['detailKey'] for p in canonical.get('recruiterSamples', [])]
         rendered = re.findall(r'data-project="([^"]+)"', html)
-        self.assertCountEqual(rendered, keys, 'Every active project must appear exactly once on the recruiter page')
+        self.assertCountEqual(rendered, keys + sample_keys, 'Every canonical active project and recruiter sample must appear exactly once')
         self.assertEqual(rendered[:4], ['jx1', 'muloren', 'sandwich', 'idleCyber'])
+        self.assertIn('<h3>Idle Cyber</h3>', html)
+        self.assertNotIn('Idle Cyber (NFT)', html)
+        for sample in canonical['recruiterSamples']:
+            self.assertIn(f'data-project="{sample["detailKey"]}"', html)
+            self.assertIn(sample['externalUrl'], html)
+            self.assertIn(sample['summary'], html)
         for key in keys:
             project = next(p for p in canonical['projects'] if p['detailKey'] == key)
             match = re.search(r'<article class="project" data-project="' + re.escape(key) + r'">(.*?)</article>', html, re.S)
@@ -129,7 +138,8 @@ class RecruiterContract(unittest.TestCase):
             self.assertNotRegex(card, r'<li>Primary developer')
             self.assertIn(f'data-project="{key}"', html)
             self.assertIn(f'?project={key}', html)
-            self.assertIn(escape(project['title']), html)
+            expected_title = config.get('titleOverrides', {}).get(project['detailKey'], project['title'])
+            self.assertIn(escape(expected_title), html)
             evidence = project.get('detail', {}).get('evidence', [])
             urls = list((project.get('links') or {}).values()) + [e['url'] for e in evidence]
             for url in urls:
